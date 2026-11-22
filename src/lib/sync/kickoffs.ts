@@ -59,7 +59,14 @@ export async function confirmedKickoffs(
       const key = `${m.competition}|${round}`;
       if (!rounds.has(key)) {
         if (rounds.size >= maxRequests) break;
-        rounds.set(key, await fetchRound(m.competition, round));
+        // TheSportsDB going down for a while only means the kickoffs wait for the next run.
+        rounds.set(
+          key,
+          await fetchRound(m.competition, round).catch((error) => {
+            console.warn(`TheSportsDB ${key} skipped:`, String(error));
+            return [];
+          }),
+        );
       }
       const kickoff = findKickoff(m, rounds.get(key)!);
       if (!kickoff) continue;

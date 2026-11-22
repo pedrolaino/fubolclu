@@ -83,4 +83,13 @@ describe("confirmedKickoffs", () => {
     expect(fetchRound.mock.calls.map(([, r]) => r)).toEqual([160, 16]);
     expect(changes).toHaveLength(1);
   });
+
+  it("skips a round TheSportsDB fails to send", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchRound = vi.fn(async (_c: string, r: number) => {
+      if (r === 160) throw new Error("503");
+      return events;
+    });
+    expect(await confirmedKickoffs([velez], fetchRound)).toHaveLength(1);
+  });
 });
